@@ -5,13 +5,13 @@
 ## Before making changes
 
 1. Read `START_HERE.md`, user request, `docs/PRODUCT_BRIEF.md`, `docs/DECISIONS.md`; examine actual repo, HEAD, changes and related source. Identify whether this is a fresh repo or existing project.
-2. New repo: implement user-requested product and bootstrap build/CI/skills/UX rules. Existing repo: preserve current architecture, signing, package IDs, data compatibility, UI arrangement and known-good UX by default.
-3. Define minimal change scope and areas intentionally untouched. If user requested analysis only, never edit files.
+2. New repo: implement user-requested product and bootstrap build/CI/skills/UX rules. Existing repo: preserve approved product behavior, signing, package IDs, data compatibility and UI. Change implementation structure as needed to remove the root cause.
+3. Define the scope needed to deliver the requested outcome and remove the root cause. If user requested analysis only, never edit files.
 4. Choose relevant `.agents/skills/*/SKILL.md`, not all. Outside skills may **inform** work; they must not override this contract or force unrelated migrations.
 
 ## Product and design
 
-- Define first-user, recurring-use, interrupted/resumed, error/cancel journeys. Evaluate not just visuals but one-handed reach, reading rhythm, actual data and recovery.
+- Identify the actual user journey affected by the request and evaluate its observable result, interaction and recovery.
 - Every user action must be discoverable, actually wired, reflect state, persist if required, be cancellable/recoverable, and return to correct context. The app must not display nonfunctional controls as enabled.
 - Provide create/view/edit/save/delete/undo **where the object and product genuinely require them**, not universal CRUD.
 - Essential Save/Close/Cancel actions must be **visible or immediately reachable at the moment they are needed**, not just present somewhere after a long scroll. Check initial view, long content, keyboard, narrow/short screens, large font, system bars, and light/dark; use fixed actions only if they do not obscure content.
@@ -29,15 +29,12 @@
 
 ## Debug and verification
 
-- For bugs investigate reproduction, logs, known-good version, component boundary and root cause **before** changing code. No stacked speculative workarounds. If several tries fail, revisit the underlying model rather than keep patching.
-- Scale tests to risk; fast local checks on every push, targeted tests/compilation when relevant, device journeys only when needed; release APK **only on request**.
-- Treat passing build, CI, screenshots, device interaction and human UX as distinct evidence. Report only what was actually observed.
-- Do not edit expected tests or product docs to make an unapproved change appear correct. Avoid repeated validation of unchanged code and unnecessary new prototypes.
+`docs/TEST_STRATEGY.md` is the authoritative development and verification policy. Connect observed failures to the real execution path; revisit failed assumptions when the user reports recurrence. Diagnostics are limited to facts needed to distinguish causal hypotheses; retire temporary instrumentation when its purpose is met. Do not expand investigation into a permanent diagnostic product without a user request. Select evidence that distinguishes defective and correct implementation and report the boundary of mocked, build and physical-device evidence. Stop when the requested outcome and relevant risks have been addressed.
 
 ## Operations
 
-- Run `python3 tools/preflight.py`, `python3 tools/doctor.py` when environment permits. Complete `project.json` based on evidence; don't invent values. Use `docs/CI_RELEASE.md` for signing and APK path. User's development-key tradeoff is intentional when explicitly chosen; never silently rotate existing keys.
-- GH Actions should be cheap by default. Generate accessible installable `.apk` via manual Release workflow, not artifact ZIP, for APK requests.
+- Use `python3 tools/preflight.py` and `python3 tools/doctor.py` when their configuration or environment checks are needed. Complete `project.json` based on evidence; don't invent values. Use `docs/CI_RELEASE.md` for signing and APK path. User's development-key tradeoff is intentional when explicitly chosen; never silently rotate existing keys.
+- Use the existing explicit release path for requested APKs and reuse verified artifacts. Separate tooling and product validation.
 - Maintain succinct `docs/IMPLEMENTATION_STATUS.md` with validated status and unresolved **permissions**, not extensive daily reports.
 
 ## Skill activation map
@@ -77,14 +74,14 @@
 
 ## 개발 동작
 - 사용자가 구현을 요청했으면 이 저장소의 요구를 바탕으로 바로 구현한다. 불필요한 기술 조사, API 역분석, 구현 방식 후보 재평가를 하지 않는다.
-- 기존 코드 수정은 필요한 파일/동작에 한정하고, 무관한 UI 재설계와 회귀를 피한다.
+- 사용자 요구를 정확하게 충족하고 원인을 제거하는 범위로 구조를 수정한다. 승인된 제품·데이터·UI를 유지하고 관련 없는 기능을 변경하지 않는다.
 - 시스템 바·키보드·화면 회전·공유 Intent·프로세스 재생성·접근성 서비스 재연결을 고려한다.
 - 접근성 이벤트 수신 때마다 무조건 전체 뷰를 다시 순회하지 않고, 작업 중복 방지·취소·노드 참조 정리·화면 전환 시 오버레이 제거를 구현한다.
 - 서버 없는 로컬 개인 기록 원칙. 접근성 수집 원문과 개인 메모를 외부 전송하거나 디버그 로그에 기록하지 않는다.
-- 사용자가 기능 구현을 요청하는 경우 결과는 실제 코드, 테스트, 커밋, 빌드로 제출한다. 문서/계획으로만 완료 처리하지 않는다.
+- 기능 구현 요청은 실제 코드로 완료하고 관련 위험에 필요한 검증을 수행한다. 요청된 산출물을 전달하고 미확인 범위를 명시한다.
 
 ## 검증/전달
-- 빠른 계약/툴링 검증은 일반 push, Android debug APK는 소스가 준비된 후 수동 작업, GitHub Releases APK는 수동 작업으로 분리한다.
+- 검증은 `docs/TEST_STRATEGY.md`를 기준으로 선택하고 실제 워크플로의 실행 조건과 요청된 배포 경로를 확인한다.
 - 빌드 성공, 실기기에서 배민 화면을 읽은 사실, 실제 동작 검증을 각각 구분해 보고한다.
 - 변경 전후 applicationId, versionCode, 서명키와 Room 마이그레이션을 보존한다.
 - 필요한 스킬만 선택: `android-lifecycle`, `interaction-completeness`, `visual-quality`, `scope-and-provenance`, `risk-based-verification`, `ci-apk-delivery`.
